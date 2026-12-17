@@ -2,7 +2,11 @@
 
 package com.ironstrong.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
@@ -15,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -54,14 +59,15 @@ enum class Tab(val titulo: String, val icono: String) {
     HOY("Hoy", "🏠"), EJERCICIOS("Ejercicios", "🏋️"), PROGRESO("Progreso", "📈"), PERFIL("Perfil", "👤")
 }
 
-val Azul = Color(0xFF5CC8FF)
-val Rosa = Color(0xFFFF9FD2)
-val Muted = Color(0xFF8FA3CF)
-val Ink = Color(0xFF041229)
-val Tarjeta = Color(0xFF121A2B)
+val Azul = Color(0xFF38BDF8)
+val Rosa = Color(0xFFA5B4FC)
+val Muted = Color(0xFF94A3B8)
+val Ink = Color(0xFF0B1220)
+val Tarjeta = Color(0xFF131B2C)
+val BordeSuave = Color(0xFF243047)
 val NivelColores = listOf(
-    Color(0xFFC9A06A), Color(0xFFB8C2CC), Color(0xFFFFD166),
-    Color(0xFF5CC8FF), Color(0xFF4CF0C0), Color(0xFFFF9FD2)
+    Color(0xFFC08457), Color(0xFF94A3B8), Color(0xFFFBBF24),
+    Color(0xFF38BDF8), Color(0xFF34D399), Color(0xFFA5B4FC)
 )
 val SUGERENCIAS = listOf("Correr", "Flexiones", "Sentadillas", "Dominadas", "Press banca", "Plancha")
 
@@ -69,13 +75,13 @@ private val Colores = darkColorScheme(
     primary = Azul,
     onPrimary = Ink,
     secondary = Rosa,
-    background = Color(0xFF070B14),
-    onBackground = Color(0xFFEAF3FF),
+    background = Color(0xFF0A0F1A),
+    onBackground = Color(0xFFF1F5F9),
     surface = Tarjeta,
-    onSurface = Color(0xFFEAF3FF),
-    surfaceVariant = Color(0xFF1B2640),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF1E293B),
     onSurfaceVariant = Muted,
-    outline = Color(0xFF1F3170)
+    outline = Color(0xFF243047)
 )
 
 @Composable
@@ -94,14 +100,14 @@ fun IronApp() {
 
     MaterialTheme(colorScheme = Colores) {
         Scaffold(
-            containerColor = Color(0xFF070B14),
+            containerColor = Color(0xFF0A0F1A),
             topBar = {
                 CenterAlignedTopAppBar(
                     title = { Text("Iron Strong", fontWeight = FontWeight.Black, color = Rosa) }
                 )
             },
             bottomBar = {
-                NavigationBar(containerColor = Color(0xFF0E1526)) {
+                NavigationBar(containerColor = Color(0xFF0B1220), tonalElevation = 0.dp) {
                     Tab.values().forEach { t ->
                         NavigationBarItem(
                             selected = tab == t,
@@ -147,9 +153,20 @@ fun IronApp() {
 
 @Composable
 fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(titulo, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Muted)
+    Card(
+        Modifier.fillMaxWidth().border(1.dp, BordeSuave, RoundedCornerShape(20.dp)),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Tarjeta),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Text(
+                titulo.uppercase(),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.4.sp,
+                color = Muted
+            )
             Spacer(Modifier.height(10.dp))
             Column { contenido() }
         }
@@ -158,7 +175,12 @@ fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun Mini(valor: String, etiqueta: String, modifier: Modifier = Modifier) {
-    Card(modifier) {
+    Card(
+        modifier.border(1.dp, BordeSuave, RoundedCornerShape(18.dp)),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Tarjeta),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(valor, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Rosa)
             Text(etiqueta, fontSize = 11.sp, color = Muted)
@@ -237,7 +259,7 @@ fun Anillo(p: Float, modifier: Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val s = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
-            drawArc(Color(0xFF1B2A62), -90f, 360f, false, style = s)
+            drawArc(Color(0xFF1E293B), -90f, 360f, false, style = s)
             drawArc(Azul, -90f, 360f * animado, false, style = s)
         }
         Text("${(animado * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -291,7 +313,7 @@ fun PantallaHoy(
                             Logica.diaMes(d),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = if (sel) Ink else Color(0xFFEAF3FF)
+                            color = if (sel) Ink else Color(0xFFF1F5F9)
                         )
                         if (Logica.activo(e, d)) {
                             Box(Modifier.size(6.dp).clip(CircleShape).background(if (sel) Ink else Rosa))
@@ -386,7 +408,7 @@ fun TarjetaEjercicio(
     val r = Logica.reg(e, f, x.id)
     val hecho = r?.hecho == true
     val fondo by animateColorAsState(
-        if (hecho) Color(0xFF16305A) else Tarjeta, tween(300), label = "ej"
+        if (hecho) Color(0xFF1E3A5F) else Tarjeta, tween(300), label = "ej"
     )
     Card(
         Modifier.fillMaxWidth().animateContentSize(),
@@ -498,7 +520,7 @@ fun BoxScope.BarraDescanso(fin: Long, onFin: () -> Unit) {
                 .align(Alignment.BottomCenter)
                 .padding(16.dp)
                 .fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2640))
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
         ) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -673,7 +695,7 @@ fun BarrasSemana(e: Estado) {
                         .fillMaxWidth()
                         .height((96f * alto).coerceAtLeast(4f).dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (v > 0f) Azul else Color(0xFF1B2640))
+                        .background(if (v > 0f) Azul else Color(0xFF1E293B))
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(Logica.letraDia(dias[i]), fontSize = 11.sp, color = Muted)
@@ -746,6 +768,7 @@ fun PantallaPerfil(e: Estado, version: Int, cambio: () -> Unit) {
                 }
             }
         }
+        item { TarjetaRecordatorio() }
         item {
             Tarjeta("CÁLCULO") {
                 if (Logica.perfilOk(p)) {
@@ -756,5 +779,70 @@ fun PantallaPerfil(e: Estado, version: Int, cambio: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+fun TarjetaRecordatorio() {
+    val ctx = LocalContext.current
+    var c by remember { mutableStateOf(Recordatorio.cargar(ctx)) }
+    var mensaje by remember { mutableStateOf(c.mensaje) }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    fun aplicar(nuevo: Config) {
+        c = nuevo
+        Recordatorio.guardar(ctx, nuevo)
+    }
+
+    Tarjeta("RECORDATORIO") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Activado", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Switch(
+                checked = c.activo,
+                onCheckedChange = { on ->
+                    if (on && Build.VERSION.SDK_INT >= 33) pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    aplicar(c.copy(activo = on))
+                }
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Hora", modifier = Modifier.weight(1f))
+            Stepper("hora", c.hora.toDouble(), 1.0) { aplicar(c.copy(hora = it.toInt().coerceIn(0, 23))) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Minutos", modifier = Modifier.weight(1f))
+            Stepper("min", c.minuto.toDouble(), 5.0) { aplicar(c.copy(minuto = it.toInt().coerceIn(0, 55))) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(2 to "L", 3 to "M", 4 to "X", 5 to "J", 6 to "V", 7 to "S", 1 to "D").forEach { (d, nombre) ->
+                FilterChip(
+                    selected = d in c.dias,
+                    onClick = { aplicar(c.copy(dias = if (d in c.dias) c.dias - d else c.dias + d)) },
+                    label = { Text(nombre) }
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = mensaje,
+            onValueChange = { mensaje = it.take(60) },
+            label = { Text("Tu mensaje") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = { aplicar(c.copy(mensaje = mensaje.ifBlank { "¡Hora de entrenar!" })) },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Guardar recordatorio") }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (c.activo) "Suena a las ${"%02d".format(c.hora)}:${"%02d".format(c.minuto)} en los días marcados."
+            else "Recordatorio desactivado.",
+            color = Muted,
+            fontSize = 12.sp
+        )
     }
 }
